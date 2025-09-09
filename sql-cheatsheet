@@ -1,0 +1,145 @@
+-- DATABASE COMMANDS
+-- Connect to PostgreSQL using the specified username and database
+psql --username=freecodecamp --dbname=postgres
+
+-- Connect to a specific database
+\c database_name
+
+-- List all databases
+\l
+
+-- Create a new database
+CREATE DATABASE database_name;
+
+-- Rename an existing database
+ALTER DATABASE database_name RENAME TO new_database_name;
+
+-- TABLE COMMANDS
+-- Create a new table (no columns defined yet)
+CREATE TABLE table_name();
+
+-- Create a new table with columns, datatypes, and constraints
+CREATE TABLE table_name(
+  column_name DATATYPE CONSTRAINTS
+);
+
+-- Delete a table from the database
+DROP TABLE table_name;
+
+-- List all tables and relations in the current database
+\d
+
+-- Add a new column to a table with datatype and optional constraint
+ALTER TABLE table_name ADD COLUMN column_name DATATYPE CONSTRAINT;
+
+-- Remove a column from a table
+ALTER TABLE table_name DROP COLUMN column_name;
+
+-- Rename a column in a table
+ALTER TABLE table_name RENAME COLUMN column_name TO new_name;
+
+-- Remove the primary key constraint from a table
+ALTER TABLE table_name DROP CONSTRAINT table_name_pkey;
+
+-- Add a primary key constraint to a column
+ALTER TABLE table_name ADD PRIMARY KEY(new_column_name);
+
+-- Add a column with a foreign key reference to another table
+ALTER TABLE table_name ADD COLUMN column_name DATATYPE REFERENCES referenced_table_name(referenced_column_name);
+
+-- Add a foreign key constraint to an existing column
+ALTER TABLE table_name ADD FOREIGN KEY(column_name) REFERENCES referenced_table(referenced_column);
+
+-- Add a composite primary key to a table
+ALTER TABLE table_name ADD PRIMARY KEY(column1, column2);
+-- Add a unique constraint to a column
+ALTER TABLE table_name ADD UNIQUE(column_name);
+
+-- Set a column to NOT NULL (disallow NULL values)
+ALTER TABLE table_name ALTER COLUMN column_name SET NOT NULL
+
+-- Change the data type of a column
+ALTER TABLE table_name ALTER COLUMN column_name TYPE new_datatype;
+
+-- DATA COMMANDS (INSERT, UPDATE, DELETE)
+-- Insert a new row into a table
+INSERT INTO table_name(column_1, column_2) VALUES(value1, value2);
+
+-- Delete rows from a table based on a condition
+DELETE FROM table_name WHERE condition;
+
+-- Update rows in a table based on a condition
+UPDATE table_name SET column_name=new_value WHERE condition;
+
+-- SELECT COMMANDS (QUERYING DATA)
+-- Select specific columns from a table
+SELECT columns FROM table_name;
+
+-- Select all columns from a table
+SELECT * FROM table_name;
+
+-- Select columns from a table and order the results by a column
+SELECT columns FROM table_name ORDER BY column_name;
+
+-- Select columns from a table based on a condition
+SELECT columns FROM table_name WHERE condition;
+
+-- Select columns from two tables using FULL JOIN
+SELECT columns FROM table_1
+FULL JOIN table_2
+ON table_1.primary_key_column = table_2.foreign_key_column;
+
+SELECT columns FROM junction_table
+FULL JOIN table_1 ON junction_table.foreign_key_column = table_1.primary_key_column
+FULL JOIN table_2 ON junction_table.foreign_key_column = table_2.primary_key_column;
+
+CREATE TABLE 
+galaxy(
+  galaxy_id SERIAL PRIMARY KEY, 
+  name VARCHAR(30) UNIQUE NOT NULL,
+  age_in_millions_of_years NUMERIC(8, 1),
+  distance_from_earth NUMERIC(8, 1) NOT NULL,
+  description TEXT
+);
+CREATE TABLE 
+star(
+  star_id SERIAL PRIMARY KEY, 
+  name VARCHAR(30) UNIQUE NOT NULL,
+  galaxy_id INT REFERENCES galaxy(galaxy_id),
+  age_in_millions_of_years NUMERIC(8, 1),
+  distance_from_earth NUMERIC(8, 1) NOT NULL,
+  description TEXT
+);
+CREATE TABLE 
+planet(
+  planet_id SERIAL PRIMARY KEY, 
+  name VARCHAR(30) UNIQUE NOT NULL,
+  star_id INT REFERENCES star(star_id),
+  planet_types_id INT REFERENCES planet_types(planet_types_id),
+  has_life BOOLEAN NOT NULL,
+  num_of_moons INT,
+  num_of_rings INT,
+  age_in_millions_of_years NUMERIC(8, 1),
+  distance_from_earth NUMERIC(8, 1) NOT NULL,
+  description TEXT
+);
+CREATE TABLE 
+moon(
+  moon_id SERIAL PRIMARY KEY, 
+  name VARCHAR(30) UNIQUE NOT NULL,
+  planet_id INT REFERENCES planet(planet_id),
+  has_life BOOLEAN NOT NULL,
+  is_spherical BOOLEAN NOT NULL,
+  age_in_millions_of_years NUMERIC(8, 1),
+  distance_from_earth NUMERIC(8, 1),
+  description TEXT
+);
+
+CREATE TABLE planet_types (
+  planet_types_id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  average_temperature INT,
+  is_common BOOLEAN,
+  description TEXT NOT NULL
+);
+
